@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life Hub Layouts</title>
+<style>
+  :root {
+    --bg: #f2f2f7; --card: #ffffff; --ink: #111418; --muted: #8a8f98; --line: #e6e6eb;
+    --accent: #1f7a96; --accent-soft: #e3f1f5; --sand: #f6efe4; --warn: #e8a33d; --late: #d9694b; --ok: #4cae8c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #000; --card: #1c1c1e; --ink: #f2f2f7; --muted: #8e8e93; --line: #2c2c2e; --accent-soft: #10303a; --sand: #2a241c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif; padding: 24px 16px 48px; }
+  h1 { font-size: 28px; letter-spacing: -0.02em; margin: 0 0 4px; }
+  .intro { color: var(--muted); margin: 0 0 24px; max-width: 760px; line-height: 1.45; }
+  h2.section { font-size: 20px; margin: 32px 0 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; }
+  .opt { width: 300px; }
+  .opt h3 { margin: 12px 0 4px; font-size: 17px; }
+  .opt p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+
+  /* phone */
+  .phone { width: 300px; height: 620px; border-radius: 44px; background: var(--bg); border: 10px solid #111; position: relative; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.12); }
+  .scr { position: absolute; inset: 0; padding: 38px 14px 90px; overflow: hidden; }
+  .notch { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 90px; height: 24px; background: #111; border-radius: 14px; z-index: 5; }
+  .date { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .hello { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 2px 0 12px; }
+  .tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; padding: 8px 10px 22px; display: flex; justify-content: space-around; background: color-mix(in srgb, var(--card) 80%, transparent); backdrop-filter: blur(16px); border-top: 1px solid var(--line); }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; color: var(--muted); font-weight: 600; }
+  .tab.on { color: var(--accent); }
+  .tab svg { width: 22px; height: 22px; }
+  svg { stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* widgets */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .w { background: var(--card); border-radius: 22px; padding: 12px; min-height: 124px; display: flex; flex-direction: column; justify-content: space-between; }
+  .w.wide { grid-column: span 2; min-height: 112px; }
+  .w .lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; gap: 5px; }
+  .w .lbl svg { width: 13px; height: 13px; }
+  .w .big { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+  .w .sub { font-size: 12px; color: var(--muted); }
+  .w.accent { background: linear-gradient(140deg, #1f7a96, #4aa2b6); color: #fff; }
+  .w.accent .lbl, .w.accent .sub { color: rgba(255,255,255,0.8); }
+  .pillbtn { align-self: flex-start; background: var(--accent); color: #fff; font-weight: 700; font-size: 13px; border-radius: 999px; padding: 7px 14px; }
+  .w.accent .pillbtn { background: #fff; color: var(--accent); }
+  .ring { width: 54px; height: 54px; }
+  .dots { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+  .dots span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); margin-right: 6px; }
+  .dots span.late::before { background: var(--late); }
+
+  /* feed */
+  .hero { background: var(--card); border-radius: 24px; padding: 16px; margin-bottom: 10px; }
+  .hero .k { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+  .hero .t { font-size: 22px; font-weight: 700; margin: 4px 0 2px; letter-spacing: -0.02em; }
+  .hero .s { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+  .bigbtn { background: var(--accent); color: #fff; font-weight: 700; text-align: center; border-radius: 14px; padding: 11px; font-size: 15px; }
+  .chips { display: flex; gap: 6px; margin-top: 8px; }
+  .chip { font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .stack { display: flex; gap: 8px; overflow: hidden; margin-bottom: 10px; }
+  .mini { flex: none; width: 96px; background: var(--card); border-radius: 18px; padding: 10px; }
+  .mini b { display: block; font-size: 20px; letter-spacing: -0.02em; }
+  .mini span { font-size: 11px; color: var(--muted); }
+  .group { background: var(--card); border-radius: 18px; overflow: hidden; }
+  .li { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .li:last-child { border-bottom: none; }
+  .li .ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #fff; flex: none; }
+  .li .ic svg { width: 17px; height: 17px; }
+  .li .grow { flex: 1; }
+  .li .meta { color: var(--muted); font-size: 13px; }
+  .chev { width: 14px; height: 14px; color: var(--muted); }
+  .badge { background: var(--warn); color: #fff; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 8px; }
+
+  /* minimal */
+  .bigdate { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; margin: 6px 0 2px; }
+  .plain { border-top: 1px solid var(--line); padding: 16px 2px; display: flex; align-items: center; gap: 12px; }
+  .plain .t { font-size: 17px; font-weight: 600; }
+  .plain .s { font-size: 13px; color: var(--muted); }
+  .fab { position: absolute; right: 18px; bottom: 90px; width: 54px; height: 54px; border-radius: 50%; background: var(--ink); color: var(--card); display: grid; place-items: center; box-shadow: 0 8px 18px rgba(0,0,0,0.2); }
+  .fab svg { width: 24px; height: 24px; }
+
+  /* details */
+  .sheet { position: absolute; left: 0; right: 0; bottom: 74px; background: var(--card); border-radius: 22px 22px 0 0; box-shadow: 0 -8px 24px rgba(0,0,0,0.1); padding: 8px 14px 12px; }
+  .grab { width: 36px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 10px; }
+  .swipe { display: flex; position: relative; }
+  .swipe .front { flex: 1; transform: translateX(-84px); background: var(--card); display: flex; align-items: center; gap: 10px; padding: 12px 14px; font-size: 15px; }
+  .swipe .act { position: absolute; right: 0; top: 0; bottom: 0; width: 84px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; }
+  .search { background: var(--card); border-radius: 12px; padding: 9px 12px; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; margin-bottom: 8px; }
+  .search svg { width: 16px; height: 16px; }
+  .results { background: var(--card); border-radius: 14px; margin-bottom: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
+  .thumb { width: 34px; height: 34px; border-radius: 9px; background: var(--sand); flex: none; }
+  .plus { color: var(--accent); font-weight: 700; font-size: 20px; }
+  .handle { color: var(--muted); letter-spacing: -2px; }
+  .jiggle { animation: jig 0.3s infinite alternate; position: relative; }
+  .jiggle:nth-child(2n) { animation-delay: 0.15s; }
+  @keyframes jig { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+  .minus { position: absolute; top: -6px; left: -6px; width: 22px; height: 22px; border-radius: 50%; background: #8e8e93; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; line-height: 1; }
+  .done-btn { position: absolute; top: 40px; right: 16px; background: var(--accent); color: #fff; font-weight: 700; font-size: 13px; border-radius: 999px; padding: 6px 12px; z-index: 4; }
+  @media (prefers-reduced-motion: reduce) { .jiggle { animation: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-train" viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5M9 3v5M17 21V3c-2 1-3 4-3 7h3"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-life" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></symbol>
+  <symbol id="i-sponge" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="10" rx="3"/><path d="M8 8V6M12 8V5M16 8V6"/></symbol>
+  <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6-3-3 2-4 3 3h3M8 12l-2 3"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2 11h11l2-8H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/></symbol>
+  <symbol id="i-palm" viewBox="0 0 24 24"><path d="M12 22c0-6 1-10 3-13M15 9c-2-3-6-3-9-1 3 0 5 1 7 3M15 9c1-3 5-4 7-2-3 0-5 1-6 3M15 9c2-1 5 0 6 3"/></symbol>
+</svg>
+
+<h1>Life Hub: layout options</h1>
+<p class="intro">Three ways the app could look. All of them use 4 tabs or fewer, simple line icons instead of emoji, one ocean accent colour, and much less to tick. Below them are close-ups of the new behaviours: cleaning that rolls over, adding and removing exercises, and a customisable Home.</p>
+
+<h2 class="section">Layout options</h2>
+<div class="row">
+
+  <!-- A: widget grid -->
+  <div class="opt">
+    <div class="phone"><div class="notch"></div><div class="scr">
+      <div class="date">Wednesday 21 October</div>
+      <div class="hello">Good morning</div>
+      <div class="grid">
+        <div class="w wide accent">
+          <div class="lbl"><svg><use href="#i-train"/></svg>Up next</div>
+          <div><div style="font-size:20px;font-weight:700">Glutes &amp; legs</div><div class="sub">5 exercises · 45 min</div></div>
+          <div class="pillbtn">Start</div>
+        </div>
+        <div class="w">
+          <div class="lbl"><svg><use href="#i-palm"/></svg>Bali</div>
+          <div><div class="big">117</div><div class="sub">days to go</div></div>
+        </div>
+        <div class="w">
+          <div class="lbl"><svg><use href="#i-train"/></svg>This week</div>
+          <svg class="ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" stroke="#e6e6eb" stroke-width="6"/><circle cx="27" cy="27" r="22" stroke="#1f7a96" stroke-width="6" stroke-dasharray="92 138" transform="rotate(-90 27 27)"/><text x="27" y="31" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none">2/3</text></svg>
+          <div class="sub">On track</div>
+        </div>
+        <div class="w">
+          <div class="lbl"><svg><use href="#i-sponge"/></svg>Due</div>
+          <div class="dots"><span class="late">Bathroom</span><span>Sheets</span><span>Vacuum</span></div>
+          <div class="sub">3 jobs</div>
+        </div>
+        <div class="w">
+          <div class="lbl"><svg><use href="#i-walk"/></svg>Steps</div>
+          <div><div class="big" style="font-size:28px">6,432</div><div class="sub">of 8,000</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab on"><svg><use href="#i-home"/></svg>Today</div>
+      <div class="tab"><svg><use href="#i-train"/></svg>Train</div>
+      <div class="tab"><svg><use href="#i-food"/></svg>Food</div>
+      <div class="tab"><svg><use href="#i-more"/></svg>More</div>
+    </div></div>
+    <h3>A. Widget grid</h3>
+    <p>Like your iPhone home screen. Square and wide widgets you add, remove and rearrange. Glanceable, very visual. Best if you like seeing everything at once.</p>
+  </div>
+
+  <!-- B: smart feed -->
+  <div class="opt">
+    <div class="phone"><div class="notch"></div><div class="scr">
+      <div class="date">Wednesday 21 October</div>
+      <div class="hello">Good morning</div>
+      <div class="hero">
+        <div class="k">Up next · Today</div>
+        <div class="t">Glutes &amp; legs</div>
+        <div class="s">5 exercises · 45 min · gym</div>
+        <div class="bigbtn">Start workout</div>
+        <div class="chips"><span class="chip">Make it short</span><span class="chip">Move day</span><span class="chip">Home instead</span></div>
+      </div>
+      <div class="stack">
+        <div class="mini"><b>117</b><span>days to Bali</span></div>
+        <div class="mini"><b>2/3</b><span>workouts</span></div>
+        <div class="mini"><b>6.4k</b><span>steps</span></div>
+      </div>
+      <div class="group">
+        <div class="li"><span class="ic" style="background:#e8a33d"><svg><use href="#i-sponge"/></svg></span><span class="grow">Cleaning</span><span class="badge">3</span><svg class="chev"><use href="#i-down"/></svg></div>
+        <div class="li"><span class="ic" style="background:#4cae8c"><svg><use href="#i-food"/></svg></span><span class="grow">Dinner</span><span class="meta">Protein pasta</span><svg class="chev"><use href="#i-down"/></svg></div>
+        <div class="li"><span class="ic" style="background:#7d6bb5"><svg><use href="#i-brain"/></svg></span><span class="grow">Brain dump</span><span class="meta">2</span><svg class="chev"><use href="#i-down"/></svg></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab on"><svg><use href="#i-home"/></svg>Today</div>
+      <div class="tab"><svg><use href="#i-train"/></svg>Train</div>
+      <div class="tab"><svg><use href="#i-plan"/></svg>Plan</div>
+      <div class="tab"><svg><use href="#i-more"/></svg>More</div>
+    </div></div>
+    <h3>B. Up next + dropdowns</h3>
+    <p>One big "what's next" card with quick fixes for busy days (make it short, move it, do it at home). Small stats you can swipe. Everything else folded into dropdowns.</p>
+  </div>
+
+  <!-- C: minimal -->
+  <div class="opt">
+    <div class="phone"><div class="notch"></div><div class="scr">
+      <div class="date">Today</div>
+      <div class="bigdate">Wed 21 Oct</div>
+      <div style="color:var(--muted);font-size:14px;margin-bottom:14px">117 days to Bali</div>
+      <div class="plain"><svg style="width:22px;height:22px;color:var(--accent)"><use href="#i-train"/></svg>
+        <div style="flex:1"><div class="t">Glutes &amp; legs</div><div class="s">45 min · gym</div></div><div class="pillbtn">Start</div></div>
+      <div class="plain"><svg style="width:22px;height:22px;color:var(--warn)"><use href="#i-sponge"/></svg>
+        <div style="flex:1"><div class="t">3 jobs due</div><div class="s">Bathroom, sheets, vacuum</div></div><svg class="chev"><use href="#i-chev"/></svg></div>
+      <div class="plain"><svg style="width:22px;height:22px;color:var(--ok)"><use href="#i-food"/></svg>
+        <div style="flex:1"><div class="t">Protein pasta</div><div class="s">Tonight · batch cooked</div></div><svg class="chev"><use href="#i-chev"/></svg></div>
+      <div class="plain" style="border-bottom:1px solid var(--line)"><svg style="width:22px;height:22px;color:var(--muted)"><use href="#i-walk"/></svg>
+        <div style="flex:1"><div class="t">6,432 steps</div><div class="s">On track this week</div></div></div>
+    </div>
+    <div class="fab"><svg><use href="#i-plus"/></svg></div>
+    <div class="tabbar">
+      <div class="tab on"><svg><use href="#i-home"/></svg>Today</div>
+      <div class="tab"><svg><use href="#i-train"/></svg>Train</div>
+      <div class="tab"><svg><use href="#i-life"/></svg>Life</div>
+    </div></div>
+    <h3>C. Calm list</h3>
+    <p>The quietest option, like Apple Reminders. Four lines, nothing else. One + button to quickly log or add anything. Only 3 tabs.</p>
+  </div>
+</div>
+
+<h2 class="section">How the new behaviours would work</h2>
+<div class="row">
+
+  <!-- D1 cleaning drawer -->
+  <div class="opt">
+    <div class="phone"><div class="notch"></div><div class="scr">
+      <div class="hello" style="margin-top:6px">House</div>
+      <div style="color:var(--muted);font-size:13px;margin-bottom:8px">Swipe left: "Not this week". It moves to Later and keeps its due date.</div>
+      <div class="group" style="margin-bottom:10px">
+        <div class="li"><span style="width:9px;height:9px;border-radius:50%;background:var(--late)"></span><span class="grow">Bathroom</span><span class="meta">4 days late</span></div>
+        <div class="swipe"><div class="front"><span style="width:9px;height:9px;border-radius:50%;background:var(--warn)"></span><span class="grow">Change sheets</span><span class="meta">due today</span></div><div class="act" style="background:#8e8e93">Not this<br>week</div></div>
+        <div class="li"><span style="width:9px;height:9px;border-radius:50%;background:var(--warn)"></span><span class="grow">Vacuum</span><span class="meta">due Fri</span></div>
+      </div>
+      <div style="color:var(--muted);font-size:13px">Tap a job to mark it done.</div>
+    </div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <div class="li" style="padding:6px 2px;border:none"><span class="grow" style="font-weight:700">Later</span><span class="meta">4 jobs</span><svg class="chev"><use href="#i-down"/></svg></div>
+      <div class="li" style="padding:6px 2px;border:none;color:var(--muted);font-size:14px"><span class="grow">Oven · Dust · Windows · Fridge</span></div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><svg><use href="#i-home"/></svg>Today</div>
+      <div class="tab"><svg><use href="#i-train"/></svg>Train</div>
+      <div class="tab"><svg><use href="#i-food"/></svg>Food</div>
+      <div class="tab on"><svg><use href="#i-more"/></svg>More</div>
+    </div></div>
+    <h3>Cleaning that rolls over</h3>
+    <p>Only what's due shows. Can't fit it in? Swipe it into the "Later" drawer at the bottom. No red guilt, and it keeps its due date for when you're ready.</p>
+  </div>
+
+  <!-- D2 workout editor -->
+  <div class="opt">
+    <div class="phone"><div class="notch"></div><div class="scr">
+      <div class="hello" style="margin-top:6px">Glutes &amp; legs</div>
+      <div class="search"><svg><use href="#i-search"/></svg>hip abd</div>
+      <div class="results">
+        <div class="li"><span class="thumb"></span><span class="grow">Hip abduction machine<br><span class="meta">Glutes · machine</span></span><span class="plus">+</span></div>
+        <div class="li"><span class="thumb"></span><span class="grow">Banded hip abduction<br><span class="meta">Glutes · mini band</span></span><span class="plus">+</span></div>
+      </div>
+      <div class="group">
+        <div class="li"><span class="handle">⋮⋮</span><span class="grow">Hip thrust</span><span class="meta">4 × 10</span></div>
+        <div class="swipe"><div class="front"><span class="handle">⋮⋮</span><span class="grow">Smith squat</span><span class="meta">3 × 12</span></div><div class="act" style="background:var(--late)">Remove</div></div>
+        <div class="li"><span class="handle">⋮⋮</span><span class="grow">Romanian deadlift</span><span class="meta">3 × 10</span></div>
+        <div class="li"><span class="handle">⋮⋮</span><span class="grow">Kickbacks</span><span class="meta">3 × 12</span></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><svg><use href="#i-home"/></svg>Today</div>
+      <div class="tab on"><svg><use href="#i-train"/></svg>Train</div>
+      <div class="tab"><svg><use href="#i-food"/></svg>Food</div>
+      <div class="tab"><svg><use href="#i-more"/></svg>More</div>
+    </div></div>
+    <h3>Add and remove exercises</h3>
+    <p>Search bar at the top: type a few letters and tap + to add (from a much bigger library). Swipe left to remove. Drag ⋮⋮ to reorder.</p>
+  </div>
+
+  <!-- D3 edit home -->
+  <div class="opt">
+    <div class="phone"><div class="notch"></div><div class="done-btn">Done</div><div class="scr">
+      <div class="date">Edit Today</div>
+      <div class="hello">Your widgets</div>
+      <div class="grid">
+        <div class="w wide accent jiggle"><span class="minus">−</span><div class="lbl" style="color:#fff">Up next</div><div style="font-size:18px;font-weight:700">Glutes &amp; legs</div><div></div></div>
+        <div class="w jiggle"><span class="minus">−</span><div class="lbl">Bali</div><div class="big">117</div></div>
+        <div class="w jiggle"><span class="minus">−</span><div class="lbl">Due</div><div class="sub">3 jobs</div></div>
+      </div>
+    </div>
+    <div class="sheet" style="bottom:74px">
+      <div class="grab"></div>
+      <div style="font-weight:700;margin-bottom:6px">Add a widget</div>
+      <div class="li" style="padding:8px 2px"><svg style="width:18px;height:18px;color:var(--accent)"><use href="#i-walk"/></svg><span class="grow">Steps</span><span class="plus">+</span></div>
+      <div class="li" style="padding:8px 2px"><svg style="width:18px;height:18px;color:var(--accent)"><use href="#i-cart"/></svg><span class="grow">Shopping list</span><span class="plus">+</span></div>
+      <div class="li" style="padding:8px 2px;border:none"><svg style="width:18px;height:18px;color:var(--accent)"><use href="#i-brain"/></svg><span class="grow">Brain dump</span><span class="plus">+</span></div>
+    </div>
+    <div class="tabbar">
+      <div class="tab on"><svg><use href="#i-home"/></svg>Today</div>
+      <div class="tab"><svg><use href="#i-train"/></svg>Train</div>
+      <div class="tab"><svg><use href="#i-food"/></svg>Food</div>
+      <div class="tab"><svg><use href="#i-more"/></svg>More</div>
+    </div></div>
+    <h3>Customise Home</h3>
+    <p>Press and hold Home to edit, just like your iPhone: tap − to remove a widget, drag to reorder, add more from the list.</p>
+  </div>
+</div>
+</body>
+</html>
