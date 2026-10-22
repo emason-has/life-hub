@@ -4,6 +4,11 @@
 import json, os, sys, io, urllib.request
 from PIL import Image
 
+
+def undash(t):
+    # The app never shows em or en dashes.
+    return t.replace("\u2014if possible\u2014", ", if possible,").replace(" \u2014 ", ", ").replace("\u2014", ", ").replace("\u2013", "-")
+
 # Usage: python3 life-hub-tools/build_library.py   (downloads the dataset if needed)
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "life-hub")
@@ -261,7 +266,7 @@ for e in E:
         "repsLabel": e.get("reps_label", "reps"),
         "backFriendly": bool(e.get("back")), "shoulderFriendly": bool(e.get("shoulder")), "upper": bool(e.get("upper")),
         "muscles": muscles, "images": imgs,
-        "steps": e.get("steps") or (src["instructions"] if src else []),
+        "steps": [undash(t) for t in (e.get("steps") or (src["instructions"] if src else []))],
         "cues": e["cues"], "mistakes": e["mistakes"],
         "source": "free-exercise-db" if src else "Life Hub",
     }
