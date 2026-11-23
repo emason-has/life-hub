@@ -36,7 +36,8 @@ function splitThoughts(text) {
 function addThoughts(text) {
   const have = new Set(dump().filter((t) => t.status !== "done").map((t) => t.text.toLowerCase()));
   const items = splitThoughts(text)
-    .map((t) => t.charAt(0).toUpperCase() + t.slice(1)).filter((t) => !have.has(t.toLowerCase()));
+    .map((t) => t.charAt(0).toUpperCase() + t.slice(1))
+    .filter((t) => !have.has(t.toLowerCase()) && have.add(t.toLowerCase()));   // also skips repeats in the same paste
   items.forEach((t, i) => dump().push({ id: "d" + Date.now().toString(36) + i, text: t, added: todayKey(), status: "inbox" }));
   saveData();
   return items.length;
@@ -60,7 +61,30 @@ function resetDue() {
 }
 
 // ---------- 2. Screens ----------
+// True when this page is open in iPhone Safari rather than the Home Screen app.
+// The two keep separate data, so anything saved here never reaches the app.
+function inSafariNotApp() { return navigator.standalone === false; }
+
+// Shown when an old Shortcut opens Life Hub in Safari: copy the thoughts across
+// instead of saving them somewhere you'll never see them.
+function safariRescueScreen(text) {
+  const stranded = dumpBy("inbox").map((t) => t.text);
+  const all = [...new Set([...splitThoughts(text || ""), ...stranded])];
+  return `
+    ${headline("Opened in", "Safari")}
+    <div class="card">
+      <p>This opened in Safari, which keeps its own separate copy of Life Hub. Anything saved here won't show up in the Life Hub app on your Home Screen.</p>
+      ${all.length ? `<p class="label">${all.length} thought${all.length === 1 ? "" : "s"} to move across</p>
+        <ul>${all.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+        <button class="full dark" data-action="dump-rescue-copy" data-text="${esc(all.join("\n"))}">${icon("save")} Copy them</button>
+        <p class="small muted" style="margin:0">Then open Life Hub from your Home Screen, go to Brain dump and tap <b>Paste from Reminders</b>.</p>`
+      : `<p class="muted">Nothing to move across.</p>`}
+    </div>
+    <p class="hint">Update your "Brain dump in" Shortcut so this doesn't happen again: in the Life Hub app, Brain dump, Set up with Apple Reminders.</p>`;
+}
+
 function dumpScreen(sub, arg) {
+  if ((sub === "in" || sub === "add" || sub === "rescue") && inSafariNotApp()) return safariRescueScreen(arg ? decodeURIComponent(arg) : "");
   if (sub === "in") {
     // Came from the Sunday Shortcut with your Reminders: add them, then sort.
     const n = arg ? addThoughts(decodeURIComponent(arg)) : 0;
@@ -82,6 +106,7 @@ function dumpScreen(sub, arg) {
     <div class="card">
       <textarea id="dump-text" rows="3" placeholder="Anything on your mind. One per line, or tap the mic on the keyboard and just talk."></textarea>
       <button class="full dark" data-action="dump-add" style="margin:10px 0 0">Get it out of my head</button>
+      <button class="full" data-action="dump-paste" style="margin:8px 0 0">${icon("note")} Paste from Reminders</button>
     </div>
 
     <h3 class="sec-head">This week <span class="muted small">${week.length ? `${week.length} of ${FOCUS_LIMIT}` : ""}</span></h3>
@@ -156,16 +181,16 @@ function reviewScreen() {
 }
 
 function shortcutHelp() {
-  const site = location.origin + location.pathname;
   return `<p><b>1. Collect in Reminders.</b> In the Reminders app make a list called <b>Brain dump</b>. Add to it any way you like: "Hey Siri, add call the dentist to Brain dump", your Watch, or the Reminders widget.</p>
     <p><b>2. "Brain dump in" shortcut.</b> In Shortcuts, tap <b>+</b> and add:</p>
     <ol><li><b>Find Reminders</b>: List is Brain dump, Is Completed is off.</li>
       <li><b>Get Details of Reminders</b>: Title.</li>
       <li><b>Combine Text</b> with New Lines.</li>
-      <li><b>URL Encode</b> the Combined Text.</li>
-      <li><b>Open URLs</b>: <code>${esc(site)}#dump/in/</code> then the URL Encoded Text.</li>
-      <li><b>Remove Reminders</b>: the Reminders from step 1 (they're now safe in Life Hub). If it asks to confirm, tap Remove.</li></ol>
-    <p><b>3. Sunday automation.</b> Automation, <b>+</b>, <b>Time of Day</b>: 4:00pm, Weekly, Sunday, <b>Run Immediately</b>. Action: <b>Run Shortcut</b>, Brain dump in. It opens the Sunday reset with everything ready to sort.</p>
+      <li><b>Copy to Clipboard</b>: the Combined Text.</li>
+      <li><b>Show Notification</b>: "Open Life Hub and tap Paste from Reminders".</li></ol>
+    <p>Then open Life Hub from your Home Screen, go to Brain dump and tap <b>Paste from Reminders</b>. Once they're in, clear the Brain dump list in Reminders.</p>
+    <p class="muted">Don't use an Open URLs step: it opens Life Hub in Safari, which keeps separate data from the Home Screen app, so your thoughts end up somewhere you can't see them.</p>
+    <p><b>3. Sunday automation (optional).</b> Automation, <b>+</b>, <b>Time of Day</b>: 4:00pm, Weekly, Sunday, <b>Run Immediately</b>. Action: <b>Run Shortcut</b>, Brain dump in. You get a notification to open Life Hub and paste.</p>
     <p><b>4. "Life Hub to Reminders" shortcut</b> (name it exactly that):</p>
     <ol><li><b>Split Text</b>: Shortcut Input, by New Lines.</li>
       <li><b>Repeat with Each</b> item in Split Text.</li>
@@ -192,6 +217,12 @@ function dumpHomeHTML() {
 
 // Shown at the top of Today on Sunday (and Monday) when there's something to sort.
 function resetCardHTML() {
+  const day = fromKey(todayKey()).getDay();
+  if (!resetDue() && day === 0 && data.settings.lastReset !== mondayOf(addDays(todayKey(), 1))) {
+    return `<div class="card next-card">${icon("note", "tile")}
+      <span class="grow"><span class="small muted block">Sunday reset</span><b>Bring in your brain dump</b>
+        <span class="block" style="margin-top:6px"><button class="chip" data-action="dump-paste">Paste from Reminders</button></span></span></div>`;
+  }
   if (!resetDue()) return "";
   const n = dumpBy("inbox").length;
   return `<a class="card next-card reset-card" href="#dump/review">
@@ -239,6 +270,16 @@ Object.assign(ACTIONS, {
     render();
   },
   "dump-send"() { sendToReminders(); },
+  // Reads the thoughts the "Brain dump in" Shortcut copied, then opens the Sunday reset.
+  async "dump-paste"() {
+    let text = "";
+    try { text = await navigator.clipboard.readText(); } catch (e) { /* not allowed: say so below */ }
+    if (!text.trim()) return toast("Nothing copied yet. Run your Brain dump in Shortcut first.");
+    const n = addThoughts(text);
+    toast(n ? `${n} brought in from Reminders. You can clear that list now.` : "You already have all of those");
+    location.hash = n ? "#dump/review" : "#dump";
+  },
+  "dump-rescue-copy"({ text }) { copyText(text); },
   "dump-clear-done"() {
     if (!confirm("Clear everything in the done log?")) return;
     data.dump = dump().filter((t) => t.status !== "done");
