@@ -217,6 +217,7 @@ function render() {
   const draw = SCREENS[screen] || homeScreen;
   try {
     document.getElementById("app").innerHTML = draw(...rest) + (quickOpen ? quickAddHTML() : "");
+    if (screen === "home" && typeof checkCelebrations === "function") checkCelebrations();
   } catch (err) {
     // Something broke while drawing: say what, instead of silently doing nothing.
     showError(err);
@@ -224,7 +225,7 @@ function render() {
   }
   // Screens that live under another tab (a workout is part of Train, etc.)
   const parentTab = { session: "fitness", tpl: "fitness", ex: "fitness", pickex: "fitness", train: "fitness", wlog: "fitness",
-    recipe: "meals", pick: "meals", settings: "more", health: "more", house: "more", dump: "more", physio: "more", coach: "home" };
+    recipe: "meals", pick: "meals", settings: "more", health: "more", house: "more", dump: "more", physio: "more", coach: "home", journey: "home", rewards: "home" };
   const tab = parentTab[screen] || (SCREENS[screen] ? screen : "home");
   document.querySelectorAll(".tabbar a").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab));
   // Keep the chosen chip in view when a chip row is wider than the screen.
@@ -263,7 +264,7 @@ function homeScreen() {
       `<button class="circ dark" data-action="quick-open" aria-label="Add">${icon("plus")}</button>
        <a class="circ" href="#settings" aria-label="Settings">${icon("gear")}</a>`)}
     ${homeEdit ? headline("Edit", "your widgets") : headline("Let's make", "today count")}
-    ${homeEdit ? "" : resetCardHTML() + backupReminderHTML()}
+    ${homeEdit ? "" : resetCardHTML() + recapHomeHTML() + backupReminderHTML()}
     ${fit().active && !homeEdit ? `<a class="btn full dark" href="#train" style="margin-bottom:12px">${icon("play")} Back to your workout</a>` : ""}
     ${ids.map((id, i) => homeEdit ? `<div class="w-edit">
         <div class="w-edit-bar"><span class="row" style="gap:8px">${icon(WIDGETS[id].icon)}<strong>${WIDGETS[id].name}</strong></span>
@@ -371,6 +372,7 @@ function moreScreen() {
     ${headline("Everything", "else")}
     <div class="card list-card">
       ${row("#dump", "note", "Brain dump", dumpBy("inbox").length ? `${dumpBy("inbox").length} to sort` : "")}
+      ${row("#journey", "palm", "Road to Bali & rewards", `${milestones().filter((m) => m.done).length} milestones`)}
       ${row("#physio", "heart", "Physio", "Back, neck and arm")}
       ${row("#house", "sponge", "House", due ? `${due} due` : "All good")}
       ${row("#fitness/progress/body", "chart", "Body & measurements")}

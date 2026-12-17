@@ -464,3 +464,21 @@ body::before {
 .coach-list .grow { flex: 1; min-width: 0; }
 .coach-list .chip { min-height: 32px; padding: 0 12px; font-size: 13px; }
 .coach-pre { white-space: pre-wrap; font-size: 11px; line-height: 1.4; background: var(--card-solid); border-radius: 12px; padding: 10px; margin: 8px 0 0; max-height: 300px; overflow: auto; }
+
+/* Road to Bali, rewards and weekly wins */
+.journey-track { position: relative; height: 12px; border-radius: 999px; background: var(--line); margin: 4px 6px; }
+.journey-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--mint), var(--peach)); }
+.journey-dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--card-solid); border: 2px solid var(--muted); }
+.journey-dot.on { background: var(--ink); border-color: var(--ink); }
+.journey-next { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 15px; }
+.journey-next.done { color: var(--muted); margin-top: 6px; }
+.journey-next .i { width: 16px; height: 16px; color: var(--mint); }
+.journey-reward { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: var(--peach-soft); color: var(--ink); font-size: 14px; }
+.journey-reward .i { width: 16px; height: 16px; color: var(--peach); }
+.reward-row { align-items: center; gap: 12px; }
+.reward-row .bar { display: block; max-width: 220px; }
+.reward-row.ready { background: var(--peach-soft); border-radius: 14px; padding-left: 8px; padding-right: 8px; }
+.recap-card { border-left: 5px solid var(--peach); }
+.recap-card .check-list .i { color: var(--peach); }
+.recap-tip { display: flex; gap: 8px; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.recap-tip .i { flex: none; width: 16px; height: 16px; margin-top: 2px; }
